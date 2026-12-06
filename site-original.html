@@ -4375,9 +4375,7 @@
       box.appendChild(element("h3", "subheading", "Self-imposed and settings challenges"));
       var challengeRules = element("ul", "detail-list");
       [
-        "Self-imposed challenges are player-chosen restrictions, such as completing a mode without dying or without using certain items. Any self-imposed challenge can receive an Unlimited List placement; it does not have to be the hardest combination.",
-        "Changed-settings challenges use options built into the mode and are separate from self-imposed restrictions. The hardest settings challenge appears on the Extended and Unlimited Lists.",
-        "Other settings-only challenges can receive placements on the Unlimited List only. Mixed settings and self-imposed challenges remain Unlimited List modes."
+        "There can be upto 7 self imposed challenges per mode, the hardest of these 7 self imposed challenges gets a placement on the extended list, the rest is on the unlimited list."
       ].forEach(function (rule) { challengeRules.appendChild(element("li", "", rule)); });
       box.appendChild(challengeRules);
 
@@ -4385,14 +4383,15 @@
       var proof = element("ul", "detail-list");
       [
         "A completion submission needs a video link that lets staff identify the mode and verify that the challenge was completed.",
-        "Submission videos must be at least 30 frames per second and 480p resolution.",
+        "Submission videos must be at least 25 frames per second and 240p resolution.",
         "The video must show the settings menu before the run. For settings challenges, all required settings must be visibly turned on. Then show the entire run continuously from the starting frame through the finish.",
         "Any cuts in the submission video will result in rejection.",
         "If your run uses any glitch staff deem unfair, your submission will be rejected.",
         "Using external tools or modifying gameplay will result in rejection.",
         "If the run does not use the correct mode and settings for the challenge you submitted, it will be rejected.",
         "Cheats are not allowed and will result in rejection.",
-        "Staff may ask for clearer proof before approving a record."
+        "Staff may ask for clearer proof before approving a record.",
+        "Granny Legacy Reshade is banned."
       ].forEach(function (rule) { proof.appendChild(element("li", "", rule)); });
       box.appendChild(proof);
 
