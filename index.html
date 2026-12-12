@@ -1993,7 +1993,7 @@
             <form id="create-mode-form">
               <div class="form-grid">
                 <div class="field"><label for="new-title">Title</label><input id="new-title" name="title" required maxlength="120"></div>
-                <div class="field"><label for="new-placement">Placement on the All Grannys list</label><input id="new-placement" name="placement" type="number" min="1" step="1" required></div>
+                <div class="field"><label for="new-placement">Placement on the All Modes list</label><input id="new-placement" name="placement" type="number" min="1" step="1" required></div>
                 <div class="field"><label for="new-challenge-type">Mode type</label><select id="new-challenge-type" name="challengeType" required><option value="standard">Base mode</option><option value="granny_like">Additional Modes</option><option value="settings">Settings challenge</option><option value="hardest_settings">Hardest Settings Challenge</option><option value="self_imposed">Self-imposed challenge</option><option value="pre_patch">Pre-patch</option><option value="mixed">Mixed challenge (settings + self-imposed)</option></select></div>
                 <div class="field"><label for="new-game">Game</label><select id="new-game" name="game" required></select></div>
                 <div class="field"><label for="new-playable-on">Playable on</label><select id="new-playable-on" name="playableOn" required><option value="both">Mobile and PC</option><option value="mobile">Mobile only</option><option value="pc">PC only</option></select></div>
@@ -2191,7 +2191,7 @@
         <p id="edit-message" class="inline-message" role="status" aria-live="polite"></p>
         <div class="form-grid">
           <div class="field"><label for="edit-title-input">Title</label><input id="edit-title-input" name="title" required maxlength="120"></div>
-          <div class="field"><label for="edit-placement">Placement on the All Grannys list</label><input id="edit-placement" name="placement" type="number" min="1" step="1" required></div>
+          <div class="field"><label for="edit-placement">Placement on the All Modes list</label><input id="edit-placement" name="placement" type="number" min="1" step="1" required></div>
           <div class="field"><label for="edit-challenge-type">Mode type</label><select id="edit-challenge-type" name="challengeType" required><option value="standard">Base mode</option><option value="granny_like">Additional Modes</option><option value="settings">Settings challenge</option><option value="hardest_settings">Hardest Settings Challenge</option><option value="self_imposed">Self-imposed challenge</option><option value="pre_patch">Pre-patch</option><option value="mixed">Mixed challenge (settings + self-imposed)</option></select></div>
           <div class="field"><label for="edit-game">Game</label><select id="edit-game" name="game" required></select></div>
           <div class="field"><label for="edit-playable-on">Playable on</label><select id="edit-playable-on" name="playableOn" required><option value="both">Mobile and PC</option><option value="mobile">Mobile only</option><option value="pc">PC only</option></select></div>
@@ -2342,7 +2342,7 @@
       modeEnjoymentRatingsByMode: Object.create(null),
       modeSort: "placement",
       activeLeaderboard: "main",
-      activeGame: "granny_1",
+      activeGame: "all",
       hiddenModes: [],
       runTimes: Object.create(null),
       editSubmissionRunner: "",
@@ -2564,7 +2564,8 @@
     var GAMES = [
       { key: "granny_1", label: "Granny 1" },
       { key: "granny_2", label: "Granny 2" },
-      { key: "granny_3", label: "Granny 3" }
+      { key: "granny_3", label: "Granny 3" },
+      { key: "other", label: "Other Games" }
     ];
     function modeGame(mode) {
       var g = lower(mode && mode.game);
@@ -2579,7 +2580,7 @@
       return 0;
     }
     function gameLabel(key) {
-      if (key === "all") return "All Grannys";
+      if (key === "all") return "All Modes";
       var g = GAMES.find(function (x) { return x.key === key; });
       return g ? g.label : key;
     }
@@ -2590,7 +2591,7 @@
       var box = byId("game-switch");
       if (!box) return;
       box.replaceChildren();
-      box.appendChild(button("All Grannys", "select-game", { game: "all" }, "tab" + (state.activeGame === "all" ? " active" : "")));
+      box.appendChild(button("All Modes", "select-game", { game: "all" }, "tab" + (state.activeGame === "all" ? " active" : "")));
       GAMES.forEach(function (g) {
         box.appendChild(button(g.label, "select-game", { game: g.key }, "tab" + (g.key === state.activeGame ? " active" : "")));
       });
@@ -2605,7 +2606,7 @@
       var byPlacement = state.modes.filter(function (mode) { return modeBelongsToLeaderboard(mode, listKey) && (game ? modeGame(mode) === game : gameMatch(modeGame(mode))); }).slice().sort(function (a, b) {
         return Number(a.placement) - Number(b.placement) || gameOrder(a) - gameOrder(b) || text(a.id).localeCompare(text(b.id));
       });
-      // Placement is one global number: the All Grannys list is the master order, and each game list
+      // Placement is one global number: the All Modes list is the master order, and each game list
       // is that same order filtered to one game.
       return byPlacement;
     }
