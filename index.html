@@ -1600,7 +1600,7 @@
       .quick-nav-divider { height: 1px; margin: 4px 2px; background: var(--line); }
     }
     @media (max-width: 1439px) {
-      .quick-nav-dock { position: fixed; z-index: 1200; right: 10px; bottom: max(8px, env(safe-area-inset-bottom)); left: 10px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); width: min(calc(100% - 20px), 560px); min-height: 58px; margin: 0 auto; padding: 5px 4px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--panel) 96%, transparent); box-shadow: 0 5px 24px #0005; backdrop-filter: blur(14px); }
+      .quick-nav-dock { position: fixed; z-index: 1200; right: 10px; bottom: max(8px, env(safe-area-inset-bottom)); left: 10px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(calc(100% - 20px), 560px); min-height: 58px; margin: 0 auto; padding: 5px 4px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--panel) 96%, transparent); box-shadow: 0 5px 24px #0005; backdrop-filter: blur(14px); }
       .quick-nav-item { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 3px 2px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--muted); text-decoration: none; }
       .quick-nav-item svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
       .quick-nav-item[aria-current="page"], .quick-nav-item:hover:not(:disabled) { border-color: var(--line); background: var(--surface-raised); color: var(--text); }
@@ -1993,7 +1993,7 @@
             <form id="create-mode-form">
               <div class="form-grid">
                 <div class="field"><label for="new-title">Title</label><input id="new-title" name="title" required maxlength="120"></div>
-                <div class="field"><label for="new-placement">Placement / assigned points position</label><input id="new-placement" name="placement" type="number" min="1" step="1" required></div>
+                <div class="field"><label for="new-placement">Placement on the All Grannys list</label><input id="new-placement" name="placement" type="number" min="1" step="1" required></div>
                 <div class="field"><label for="new-challenge-type">Mode type</label><select id="new-challenge-type" name="challengeType" required><option value="standard">Base mode</option><option value="granny_like">Additional Modes</option><option value="settings">Settings challenge</option><option value="hardest_settings">Hardest Settings Challenge</option><option value="self_imposed">Self-imposed challenge</option><option value="pre_patch">Pre-patch</option><option value="mixed">Mixed challenge (settings + self-imposed)</option></select></div>
                 <div class="field"><label for="new-game">Game</label><select id="new-game" name="game" required></select></div>
                 <div class="field"><label for="new-playable-on">Playable on</label><select id="new-playable-on" name="playableOn" required><option value="both">Mobile and PC</option><option value="mobile">Mobile only</option><option value="pc">PC only</option></select></div>
@@ -2068,6 +2068,7 @@
       <button type="button" data-action="open-packs" data-site-page-link="packs">Packs</button>
       <button type="button" data-action="open-guess-game" data-site-page-link="guess">Guess the mode</button>
       <button type="button" data-action="open-submit" data-site-page-link="submit" class="primary">Submit a run</button>
+      <button type="button" data-action="open-my-profile">My profile</button>
       <button type="button" data-action="open-my-submissions" data-site-page-link="submissions">My submissions</button>
       <button type="button" data-action="open-list-rules" data-site-page-link="rules">List rules</button>
       <a href="https://discord.gg/rDmcPafxNV" target="_blank" rel="noopener noreferrer">Discord server</a>
@@ -2102,6 +2103,9 @@
     </button>
     <button type="button" class="quick-nav-item" data-action="open-submit" data-site-page-link="submit" data-label="Submit a run" aria-label="Submit a run" title="Submit a run">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v6h5M12 12v6M9 15h6"></path></svg><span class="quick-nav-text">Submit</span>
+    </button>
+    <button type="button" class="quick-nav-item" data-action="open-my-profile" data-label="My profile" aria-label="My profile" title="My profile">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg><span class="quick-nav-text">Profile</span>
     </button>
     <span class="quick-nav-divider quick-nav-secondary" role="separator"></span>
     <button type="button" class="quick-nav-item quick-nav-secondary" data-action="open-list-rules" data-site-page-link="rules" data-label="List rules" aria-label="List rules" title="List rules">
@@ -2187,7 +2191,7 @@
         <p id="edit-message" class="inline-message" role="status" aria-live="polite"></p>
         <div class="form-grid">
           <div class="field"><label for="edit-title-input">Title</label><input id="edit-title-input" name="title" required maxlength="120"></div>
-          <div class="field"><label for="edit-placement">Placement / assigned points position</label><input id="edit-placement" name="placement" type="number" min="1" step="1" required></div>
+          <div class="field"><label for="edit-placement">Placement on the All Grannys list</label><input id="edit-placement" name="placement" type="number" min="1" step="1" required></div>
           <div class="field"><label for="edit-challenge-type">Mode type</label><select id="edit-challenge-type" name="challengeType" required><option value="standard">Base mode</option><option value="granny_like">Additional Modes</option><option value="settings">Settings challenge</option><option value="hardest_settings">Hardest Settings Challenge</option><option value="self_imposed">Self-imposed challenge</option><option value="pre_patch">Pre-patch</option><option value="mixed">Mixed challenge (settings + self-imposed)</option></select></div>
           <div class="field"><label for="edit-game">Game</label><select id="edit-game" name="game" required></select></div>
           <div class="field"><label for="edit-playable-on">Playable on</label><select id="edit-playable-on" name="playableOn" required><option value="both">Mobile and PC</option><option value="mobile">Mobile only</option><option value="pc">PC only</option></select></div>
@@ -2601,23 +2605,9 @@
       var byPlacement = state.modes.filter(function (mode) { return modeBelongsToLeaderboard(mode, listKey) && (game ? modeGame(mode) === game : gameMatch(modeGame(mode))); }).slice().sort(function (a, b) {
         return Number(a.placement) - Number(b.placement) || gameOrder(a) - gameOrder(b) || text(a.id).localeCompare(text(b.id));
       });
-      if (game || state.activeGame !== "all") return byPlacement;
-      // "All Grannys": one combined ranking. Each game's modes keep their order, and the games are
-      // merged by relative position (the #1 of every game first, then the #2s, ...).
-      var counts = Object.create(null);
-      var seen = Object.create(null);
-      var relative = Object.create(null);
-      byPlacement.forEach(function (mode) { var g = modeGame(mode); counts[g] = (counts[g] || 0) + 1; });
-      byPlacement.forEach(function (mode) {
-        var g = modeGame(mode);
-        var position = seen[g] || 0;
-        seen[g] = position + 1;
-        relative[text(mode.id)] = position / counts[g];
-      });
-      return byPlacement.slice().sort(function (a, b) {
-        return relative[text(a.id)] - relative[text(b.id)] || gameOrder(a) - gameOrder(b)
-          || Number(a.placement) - Number(b.placement) || text(a.id).localeCompare(text(b.id));
-      });
+      // Placement is one global number: the All Grannys list is the master order, and each game list
+      // is that same order filtered to one game.
+      return byPlacement;
     }
     function rankScopeGame(mode) { return state.activeGame === "all" ? undefined : modeGame(mode); }
     function leaderboardRank(mode, listKey) {
@@ -7274,7 +7264,7 @@
     async function createMode(form) {
       if (!requireStaff()) return;
       var record = modeFormValues(form);
-      var ordered = rankedModes(record.game);
+      var ordered = rankedModes();
       var position = boundedPlacement(record.placement, ordered.length + 1);
       record.placement = position;
       record.id = nextId();
@@ -7962,6 +7952,10 @@
           case "close-inbox": await navigateToSitePage("leaderboard"); break;
           case "open-player": await renderPlayerProfile(control.dataset.playerName, control); break;
           case "open-country": renderCountryProfile(control.dataset.countryCode, control); break;
+          case "open-my-profile":
+            if (!requireLogin()) break;
+            await renderPlayerProfile(state.user.username, control);
+            break;
           case "open-own-profile": await renderPlayerProfile(control.dataset.playerName, control); break;
           case "save-name-badge": await savePlayerNameBadge(control.dataset.playerName); break;
           case "save-profile-customization": await savePlayerCustomization(control.dataset.playerName); break;
