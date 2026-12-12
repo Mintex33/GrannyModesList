@@ -2598,17 +2598,39 @@
       return Boolean(mode && leaderboardConfig(listKey).types.indexOf(modeChallengeType(mode)) >= 0);
     }
     function r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8(listKey, game) {
-      return state.modes.filter(function (mode) { return modeBelongsToLeaderboard(mode, listKey) && (game ? modeGame(mode) === game : gameMatch(modeGame(mode))); }).slice().sort(function (a, b) {
+      var byPlacement = state.modes.filter(function (mode) { return modeBelongsToLeaderboard(mode, listKey) && (game ? modeGame(mode) === game : gameMatch(modeGame(mode))); }).slice().sort(function (a, b) {
         return Number(a.placement) - Number(b.placement) || gameOrder(a) - gameOrder(b) || text(a.id).localeCompare(text(b.id));
       });
+      if (game || state.activeGame !== "all") return byPlacement;
+      // "All Grannys": one combined ranking. Each game's modes keep their order, and the games are
+      // merged by relative position (the #1 of every game first, then the #2s, ...).
+      var counts = Object.create(null);
+      var seen = Object.create(null);
+      var relative = Object.create(null);
+      byPlacement.forEach(function (mode) { var g = modeGame(mode); counts[g] = (counts[g] || 0) + 1; });
+      byPlacement.forEach(function (mode) {
+        var g = modeGame(mode);
+        var position = seen[g] || 0;
+        seen[g] = position + 1;
+        relative[text(mode.id)] = position / counts[g];
+      });
+      return byPlacement.slice().sort(function (a, b) {
+        return relative[text(a.id)] - relative[text(b.id)] || gameOrder(a) - gameOrder(b)
+          || Number(a.placement) - Number(b.placement) || text(a.id).localeCompare(text(b.id));
+      });
     }
+    function rankScopeGame(mode) { return state.activeGame === "all" ? undefined : modeGame(mode); }
     function leaderboardRank(mode, listKey) {
       if (!mode || !modeBelongsToLeaderboard(mode, listKey)) return null;
-      var index = r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8(listKey, modeGame(mode)).findIndex(function (item) { return modeIdEquals(item.id, mode.id); });
+      var index = r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8(listKey, rankScopeGame(mode)).findIndex(function (item) { return modeIdEquals(item.id, mode.id); });
       return index < 0 ? null : index + 1;
     }
     function modeRank(mode) {
       if (!mode) return null;
+      if (state.activeGame === "all") {
+        var combinedRank = leaderboardRank(mode, state.activeLeaderboard);
+        if (combinedRank) return combinedRank;
+      }
       var index = rankedModes(modeGame(mode)).findIndex(function (item) { return modeIdEquals(item.id, mode.id); });
       return index < 0 ? null : index + 1;
     }
@@ -2623,7 +2645,7 @@
     function modePoints(mode, listKey) {
       var board = listKey || state.activeLeaderboard;
       if (!modeBelongsToLeaderboard(mode, board)) return 0;
-      var count = r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8(board, modeGame(mode)).length;
+      var count = r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8(board, rankScopeGame(mode)).length;
       var rank = leaderboardRank(mode, board);
       return rankPoints(rank, count);
     }
