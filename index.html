@@ -3927,9 +3927,8 @@
       rank = Math.max(1, Math.min(count, Number(rank)));
       var max = count * 5;
       var inverse = Math.max(0, 1 - ((Number(rank) - 1) / count));
-      var curveA = max * Math.pow(inverse, 2.5);
-      var curveB = (max * (Math.exp(7 * Math.pow(inverse, .7)) - 1)) / (Math.exp(7) - 1);
-      return Math.min(max, Math.max(1, Math.floor(Math.max(curveA, curveB))));
+      // Steep curve: about half of the max points are gone after ~20% of the list.
+      return Math.min(max, Math.max(1, Math.floor(max * Math.pow(inverse, 3.2))));
     }
     function playerScores() {
       var scores = Object.create(null);
