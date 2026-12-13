@@ -118,6 +118,7 @@
       align-items: center; gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--line);
     }
     .list-section-heading { padding: 20px 0 8px; color: var(--accent); font-size: 17px; font-weight: 750; }
+    #leaderboard-list > .tier-heading { grid-column: 1 / -1; list-style: none; }
     .mode-card:last-child { border-bottom: 0; }
     .mode-card.podium { position: relative; isolation: isolate; overflow: hidden; border: 1px solid; border-radius: 10px; margin: 7px 0; padding: 14px 10px; }
     .mode-card.podium > * { position: relative; z-index: 1; }
@@ -1994,6 +1995,7 @@
               <div class="form-grid">
                 <div class="field"><label for="new-title">Title</label><input id="new-title" name="title" required maxlength="120"></div>
                 <div class="field"><label for="new-placement">Placement on the All Modes list</label><input id="new-placement" name="placement" type="number" min="1" step="1" required></div>
+                <div class="field"><label for="new-tier">Tier (higher = better, e.g. 14)</label><input id="new-tier" name="tier" type="number" min="1" max="99" step="1" required></div>
                 <div class="field"><label for="new-challenge-type">Mode type</label><select id="new-challenge-type" name="challengeType" required><option value="standard">Base mode</option><option value="granny_like">Additional Modes</option><option value="settings">Settings challenge</option><option value="hardest_settings">Hardest Settings Challenge</option><option value="self_imposed">Self-imposed challenge</option><option value="pre_patch">Pre-patch</option><option value="mixed">Mixed challenge (settings + self-imposed)</option></select></div>
                 <div class="field"><label for="new-game">Game</label><select id="new-game" name="game" required></select></div>
                 <div class="field"><label for="new-playable-on">Playable on</label><select id="new-playable-on" name="playableOn" required><option value="both">Mobile and PC</option><option value="mobile">Mobile only</option><option value="pc">PC only</option></select></div>
@@ -2192,6 +2194,7 @@
         <div class="form-grid">
           <div class="field"><label for="edit-title-input">Title</label><input id="edit-title-input" name="title" required maxlength="120"></div>
           <div class="field"><label for="edit-placement">Placement on the All Modes list</label><input id="edit-placement" name="placement" type="number" min="1" step="1" required></div>
+                <div class="field"><label for="edit-tier">Tier (higher = better, e.g. 14)</label><input id="edit-tier" name="tier" type="number" min="1" max="99" step="1" required></div>
           <div class="field"><label for="edit-challenge-type">Mode type</label><select id="edit-challenge-type" name="challengeType" required><option value="standard">Base mode</option><option value="granny_like">Additional Modes</option><option value="settings">Settings challenge</option><option value="hardest_settings">Hardest Settings Challenge</option><option value="self_imposed">Self-imposed challenge</option><option value="pre_patch">Pre-patch</option><option value="mixed">Mixed challenge (settings + self-imposed)</option></select></div>
           <div class="field"><label for="edit-game">Game</label><select id="edit-game" name="game" required></select></div>
           <div class="field"><label for="edit-playable-on">Playable on</label><select id="edit-playable-on" name="playableOn" required><option value="both">Mobile and PC</option><option value="mobile">Mobile only</option><option value="pc">PC only</option></select></div>
@@ -4857,7 +4860,18 @@
         item.appendChild(info);
         target.appendChild(item);
       }
-      visibleRankedModes.forEach(function (entry) { appendModeCard(entry.mode, entry.displayRank); });
+      var showTiers = modeSort === "placement" && visibleRankedModes.some(function (entry) { return modeTier(entry.mode) !== null; });
+      var previousTier;
+      visibleRankedModes.forEach(function (entry) {
+        if (showTiers) {
+          var currentTier = modeTier(entry.mode);
+          if (previousTier === undefined || currentTier !== previousTier) {
+            target.appendChild(element("li", "list-section-heading tier-heading", currentTier === null ? "No tier" : "Tier " + currentTier));
+            previousTier = currentTier;
+          }
+        }
+        appendModeCard(entry.mode, entry.displayRank);
+      });
       if (!visibleRankedModes.length) {
         var emptyMessage;
         if (!rankedPool.length) {
@@ -7201,6 +7215,8 @@
       requireHttpsField(thumbnailUrl, "Thumbnail URL");
       var placement = Number(values.placement);
       if (!Number.isInteger(placement) || placement < 1) throw new Error("Placement must be a positive whole number.");
+      var tier = Number(values.tier);
+      if (values.tier === "" || !Number.isInteger(tier) || tier < 1 || tier > 99) throw new Error("Tier must be a whole number from 1 to 99.");
       var skillValues = {};
       MODE_SKILLS.forEach(function (skill) {
         var raw = values[skill.key];
@@ -7229,6 +7245,7 @@
       return Object.assign({
         title: values.title,
         placement: placement,
+        tier: tier,
         challenge_type: challengeType,
         playable_on: playableOn,
         creator: creator || null,
@@ -7247,6 +7264,10 @@
       return rankedModes().sort(function (a, b) {
         return Number(a.placement) - Number(b.placement) || text(a.id).localeCompare(text(b.id));
       });
+    }
+    function modeTier(mode) {
+      var value = Number(mode && mode.tier);
+      return Number.isInteger(value) && value > 0 ? value : null;
     }
     function boundedPlacement(value, max) {
       return Math.max(1, Math.min(Number(value), max));
@@ -7281,6 +7302,7 @@
       byId("edit-id").value = text(mode.id);
       byId("edit-title-input").value = text(mode.title);
       byId("edit-placement").value = text(mode.placement || modeRank(mode) || 1);
+      byId("edit-tier").value = mode.tier == null ? "" : text(mode.tier);
       byId("edit-challenge-type").value = modeChallengeType(mode);
       var playableOn = lower(mode.playable_on || mode.playableOn);
       byId("edit-playable-on").value = ["mobile", "pc", "both"].indexOf(playableOn) >= 0 ? playableOn : "both";
@@ -7309,7 +7331,9 @@
       var mode = modeById(id);
       if (!mode) throw new Error("That mode no longer exists.");
       var position = values.placement;
-      await manageLeaderboardMode("update", id, Object.assign({}, values, { id: Number(id), placement: position }));
+      var editTier = Number(values.tier);
+      if (values.tier === "" || !Number.isInteger(editTier) || editTier < 1 || editTier > 99) throw new Error("Tier must be a whole number from 1 to 99.");
+      await manageLeaderboardMode("update", id, Object.assign({}, values, { id: Number(id), placement: position, tier: editTier }));
       await refresh();
       hideModal(editModal);
       setNotice("Mode changes saved at #" + position + ". Modes were shifted to keep the ranking in order.", "success");
