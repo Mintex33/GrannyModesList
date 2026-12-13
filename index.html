@@ -119,6 +119,8 @@
     }
     .list-section-heading { padding: 20px 0 8px; color: var(--accent); font-size: 17px; font-weight: 750; }
     #leaderboard-list > .tier-heading { grid-column: 1 / -1; list-style: none; }
+    .tier-toggle { width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+    .tier-toggle:hover { color: var(--text); }
     .mode-card:last-child { border-bottom: 0; }
     .mode-card.podium { position: relative; isolation: isolate; overflow: hidden; border: 1px solid; border-radius: 10px; margin: 7px 0; padding: 14px 10px; }
     .mode-card.podium > * { position: relative; z-index: 1; }
@@ -2348,6 +2350,7 @@
       activeGame: "all",
       hiddenModes: [],
       runTimes: Object.create(null),
+      collapsedTiers: Object.create(null),
       editSubmissionRunner: "",
       editSubmissionOldMode: "",
       iglModes: [],
@@ -3342,6 +3345,20 @@
     function runTimeFor(mode, username) {
       var value = state.runTimes[text(mode && mode.id) + "|" + lower(username)];
       return Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : null;
+    }
+    function modeAverageTime(mode) {
+      var names = [text(mode.verifier).trim()].concat(Array.isArray(mode.victors) ? mode.victors : []);
+      var seen = Object.create(null);
+      var total = 0;
+      var count = 0;
+      names.forEach(function (name) {
+        var key = lower(name);
+        if (!key || seen[key]) return;
+        seen[key] = true;
+        var seconds = runTimeFor(mode, name);
+        if (seconds != null) { total += seconds; count += 1; }
+      });
+      return count ? { average: total / count, count: count } : null;
     }
     function completionVideoFor(mode, username) {
       var videos = completionVideosFor(mode);
@@ -4848,6 +4865,9 @@
           var enjoymentAverage = enjoymentSummary.total / enjoymentSummary.count;
           chips.appendChild(element("span", "chip", "Avg enjoyment " + enjoymentAverage.toFixed(1) + "/10 · " + enjoymentSummary.count + (enjoymentSummary.count === 1 ? " rating" : " ratings")));
         }
+        var timeSummary = modeAverageTime(mode);
+        if (timeSummary) chips.appendChild(element("span", "chip", "⏱ Avg time " + formatDuration(timeSummary.average) + " · " + timeSummary.count + (timeSummary.count === 1 ? " time" : " times")));
+        if (state.activeGame === "all") chips.appendChild(element("span", "chip game-chip", gameLabel(modeGame(mode))));
         if (state.highlightBeatenModes && playerHasBeatenMode) chips.appendChild(element("span", "chip beaten-chip", "Beaten"));
         info.appendChild(chips);
         if (state.user && isStaff()) {
@@ -4861,14 +4881,27 @@
         target.appendChild(item);
       }
       var showTiers = modeSort === "placement" && visibleRankedModes.some(function (entry) { return modeTier(entry.mode) !== null; });
+      var tierCounts = Object.create(null);
+      if (showTiers) visibleRankedModes.forEach(function (entry) {
+        var key = text(modeTier(entry.mode));
+        tierCounts[key] = (tierCounts[key] || 0) + 1;
+      });
       var previousTier;
       visibleRankedModes.forEach(function (entry) {
+        var currentTier = modeTier(entry.mode);
+        var tierKey = text(currentTier);
         if (showTiers) {
-          var currentTier = modeTier(entry.mode);
           if (previousTier === undefined || currentTier !== previousTier) {
-            target.appendChild(element("li", "list-section-heading tier-heading", currentTier === null ? "No tier" : "Tier " + currentTier));
+            var collapsed = Boolean(state.collapsedTiers[tierKey]);
+            var heading = element("li", "list-section-heading tier-heading");
+            var toggle = button((collapsed ? "▸ " : "▾ ") + (currentTier === null ? "No tier" : "Tier " + currentTier)
+              + " · " + tierCounts[tierKey] + (tierCounts[tierKey] === 1 ? " mode" : " modes"), "toggle-tier", { tier: tierKey }, "tier-toggle");
+            toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+            heading.appendChild(toggle);
+            target.appendChild(heading);
             previousTier = currentTier;
           }
+          if (state.collapsedTiers[tierKey]) return;
         }
         appendModeCard(entry.mode, entry.displayRank);
       });
@@ -7887,6 +7920,10 @@
             break;
           }
           case "toggle-site-settings": await navigateToSitePage("settings"); break;
+          case "toggle-tier":
+            state.collapsedTiers[control.dataset.tier] = !state.collapsedTiers[control.dataset.tier];
+            renderLeaderboard();
+            break;
           case "select-game":
             state.activeGame = control.dataset.game;
             if (state.showingStats) renderStats(); else renderLeaderboard();
