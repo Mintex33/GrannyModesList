@@ -8188,7 +8188,9 @@
           document.body.style.setProperty("--thumbnail-background-opacity", String(strength / 100));
         }
         if (event.target && event.target.id === "mode-search") {
-          if (document.body.dataset.sitePage !== "leaderboard") {
+          if (document.body.dataset.sitePage === "stats") {
+            renderStats();
+          } else if (document.body.dataset.sitePage !== "leaderboard") {
             navigateToSitePage("leaderboard").catch(function (error) { setNotice(text(error.message || error), "error"); });
           } else if (state.showingStats) renderStats();
           else renderLeaderboard();
