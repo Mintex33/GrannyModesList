@@ -2351,6 +2351,7 @@
       hiddenModes: [],
       runTimes: Object.create(null),
       collapsedTiers: Object.create(null),
+      searchContext: "modes",
       editSubmissionRunner: "",
       editSubmissionOldMode: "",
       iglModes: [],
@@ -5055,7 +5056,24 @@
           return b.points - a.points || countryName(a.code).localeCompare(countryName(b.code), undefined, { sensitivity: "base" });
         });
     }
+    function updateSearchPlaceholder() {
+      var input = byId("mode-search");
+      if (!input) return;
+      var placeholder = "Search modes or IDs";
+      var label = "Search modes by name, source, verifier, or ID";
+      if (state.showingStats) {
+        if (state.statsKind === "clans") { placeholder = "Search clans"; label = "Search clans by name, tag or founder"; }
+        else if (state.statsKind === "countries") { placeholder = "Search countries"; label = "Search countries"; }
+        else { placeholder = "Search players"; label = "Search players by name"; }
+      }
+      input.placeholder = placeholder;
+      input.setAttribute("aria-label", label);
+      var wrap = input.closest ? input.closest(".topbar-search") : null;
+      if (wrap) wrap.setAttribute("aria-label", label);
+    }
     function renderStats() {
+      updateSearchPlaceholder();
+      var statsSearch = lower(byId("mode-search").value).trim();
       if (inlineDetailHost && statsList.contains(inlineDetailHost)) showEmptyPreview();
       statsList.replaceChildren();
       var playerView = state.statsKind === "players";
@@ -5081,13 +5099,17 @@
         tab.classList.toggle("active", tab.dataset.kind === state.statsKind);
       });
       if (countryView) {
-        var countryScores = countryLeaderboardScores();
+        var allCountryScores = countryLeaderboardScores();
+        var countryScores = statsSearch
+          ? allCountryScores.filter(function (entry) { return lower(countryName(entry.code)).indexOf(statsSearch) >= 0 || lower(entry.code).indexOf(statsSearch) >= 0; })
+          : allCountryScores;
         byId("list-caption").textContent = countryScores.length + (countryScores.length === 1 ? " country" : " countries");
         if (!countryScores.length) {
-          statsList.appendChild(element("li", "empty", "No players have picked a country yet."));
+          statsList.appendChild(element("li", "empty", statsSearch ? "No countries match “" + text(byId("mode-search").value).trim() + "”." : "No players have picked a country yet."));
           return;
         }
-        countryScores.forEach(function (entry, index) {
+        countryScores.forEach(function (entry) {
+          var index = allCountryScores.indexOf(entry);
           var row = element("li", "mode-card");
           row.style.gridTemplateColumns = "45px minmax(0,1fr) auto";
           row.appendChild(element("div", "rank " + (index === 0 ? "" : index === 1 ? "silver" : index === 2 ? "bronze" : "normal"), "#" + (index + 1)));
@@ -5124,12 +5146,17 @@
         }).sort(function (a, b) {
           return b.points - a.points || a.clan.name.localeCompare(b.clan.name);
         });
+        var allClanScores = clanScores;
+        if (statsSearch) clanScores = clanScores.filter(function (entry) {
+          return [entry.clan.name, entry.clan.tag, entry.clan.founder].some(function (value) { return lower(value).indexOf(statsSearch) >= 0; });
+        });
         byId("list-caption").textContent = clanScores.length + (clanScores.length === 1 ? " clan" : " clans");
         if (!clanScores.length) {
-          statsList.appendChild(element("li", "empty", "No clans have been created yet."));
+          statsList.appendChild(element("li", "empty", statsSearch ? "No clans match “" + text(byId("mode-search").value).trim() + "”." : "No clans have been created yet."));
           return;
         }
-        clanScores.forEach(function (entry, index) {
+        clanScores.forEach(function (entry) {
+          var index = allClanScores.indexOf(entry);
           var row = element("li", "mode-card");
           row.style.gridTemplateColumns = "45px minmax(0,1fr) auto";
           row.appendChild(element("div", "rank " + (index === 0 ? "" : index === 1 ? "silver" : index === 2 ? "bronze" : "normal"), "#" + (index + 1)));
@@ -5145,12 +5172,19 @@
       var scores = playerScores().filter(function (stat) {
         return state.countryRankingFilter === "all" || countryCodeForPlayer(stat.name) === state.countryRankingFilter;
       });
+      var allScores = scores;
+      if (statsSearch) scores = scores.filter(function (stat) { return lower(stat.name).indexOf(statsSearch) >= 0; });
       byId("list-caption").textContent = scores.length + (scores.length === 1 ? " player" : " players");
+      if (!scores.length && statsSearch) {
+        statsList.appendChild(element("li", "empty", "No players match “" + text(byId("mode-search").value).trim() + "”."));
+        return;
+      }
       if (!scores.length) {
         statsList.appendChild(element("li", "empty", state.countryRankingFilter === "all" ? "No player scores have been recorded." : "No player scores are listed for " + countryName(state.countryRankingFilter) + "."));
         return;
       }
-      scores.forEach(function (stat, index) {
+      scores.forEach(function (stat) {
+        var index = allScores.indexOf(stat);
         var row = element("li", "mode-card");
         row.style.gridTemplateColumns = "45px minmax(0,1fr) auto";
         row.appendChild(element("div", "rank " + (index === 0 ? "" : index === 1 ? "silver" : index === 2 ? "bronze" : "normal"), "#" + (index + 1)));
@@ -5169,6 +5203,8 @@
       if (byId("workspace").classList.contains("dedicated-detail-view")) showEmptyPreview();
       if (inlineDetailHost && (list.contains(inlineDetailHost) || statsList.contains(inlineDetailHost))) showEmptyPreview();
       state.showingStats = false;
+      if (state.searchContext === "stats") { byId("mode-search").value = ""; state.searchContext = "modes"; }
+      updateSearchPlaceholder();
       list.classList.remove("hidden");
       statsList.classList.add("hidden");
       byId("player-comparison-wrap").classList.add("hidden");
@@ -5185,6 +5221,7 @@
       if (byId("workspace").classList.contains("dedicated-detail-view")) showEmptyPreview();
       if (inlineDetailHost && (list.contains(inlineDetailHost) || statsList.contains(inlineDetailHost))) showEmptyPreview();
       state.showingStats = true;
+      if (state.searchContext !== "stats") { byId("mode-search").value = ""; state.searchContext = "stats"; }
       list.classList.add("hidden");
       statsList.classList.remove("hidden");
       byId("leaderboard-filter-wrap").classList.add("hidden");
@@ -8153,7 +8190,8 @@
         if (event.target && event.target.id === "mode-search") {
           if (document.body.dataset.sitePage !== "leaderboard") {
             navigateToSitePage("leaderboard").catch(function (error) { setNotice(text(error.message || error), "error"); });
-          } else renderLeaderboard();
+          } else if (state.showingStats) renderStats();
+          else renderLeaderboard();
         }
         if (event.target && event.target.id === "clan-browser-search") renderClanDirectory(byId("clan-browser-results"), event.target.value);
         if (event.target && event.target.id === "staff-account-search") renderStaffAccounts();
